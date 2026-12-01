@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LINE 靈感與連結庫</title>
+  <style>
+    /* ==========================================================================
+       1. CSS 變數與主題色彩系統（暖米白底色 + 1px 微細邊框 + 鼠尾草深綠強調色）
+       ========================================================================== */
+    :root {
+      --bg-canvas: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3EFEA;
+      --bg-hover: #EFECE6;
+
+      --text-primary: #1C1917;
+      --text-secondary: #57534E;
+      --text-muted: #78716C;
+
+      --border-light: #E7E5E4;
+      --border-strong: #D6D3D1;
+
+      --accent-primary: #2F5D50;
+      --accent-primary-hover: #24473D;
+      --accent-soft: #EBF2EF;
+
+      --danger-text: #991B1B;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+
+      --status-read-bg: #F5F5F4;
+      --status-read-text: #78716C;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 9999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 4rem;
+    }
+
+    /* ==========================================================================
+       2. 版面架構與頁首區
+       ========================================================================== */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    header {
+      padding: 2.25rem 0 1.5rem;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 1.75rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-top: 0.3rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .stats-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-height: 40px;
+    }
+
+    .stats-pill strong {
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .sync-btn {
+      min-height: 40px;
+      padding: 0 0.95rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    .sync-btn:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .sync-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .sync-icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .sync-btn.loading .sync-icon {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ==========================================================================
+       3. 控制列：搜尋框、狀態切換與分類膠囊
+       ========================================================================== */
+    .controls-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .search-and-status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1 1 280px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 2.5rem 0 2.6rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 0.45rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    .clear-search-btn:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .status-filter-group {
+      display: inline-flex;
+      background-color: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .status-btn {
+      min-height: 38px;
+      padding: 0 0.95rem;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .status-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .category-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .cat-pill {
+      min-height: 40px;
+      padding: 0.45rem 0.95rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-pill);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-pill:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .cat-pill.active {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    .cat-count {
+      font-size: 0.78rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .cat-pill.active .cat-count {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .cat-pill:focus-visible,
+    .status-btn:focus-visible,
+    .sync-btn:focus-visible,
+    .action-btn:focus-visible,
+    .primary-btn:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       4. 卡片網格與單張卡片設計
+       ========================================================================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .card.is-read {
+      background-color: var(--status-read-bg);
+      opacity: 0.82;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-soft);
+      color: var(--accent-primary);
+    }
+
+    .card.is-read .card-badge {
+      background-color: var(--border-light);
+      color: var(--status-read-text);
+    }
+
+    .card-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.75rem;
+    }
+
+    .card-title {
+      font-size: 1.03rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.45;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .card.is-read .card-title {
+      color: var(--text-secondary);
+    }
+
+    .card-summary {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .card-note {
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      border-left: 3px solid var(--accent-primary);
+      padding: 0.45rem 0.65rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      word-break: break-word;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.15rem;
+    }
+
+    .tag-chip {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.12s ease;
+    }
+
+    .tag-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .note-only-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-left: auto;
+    }
+
+    .action-btn {
+      min-height: 40px;
+      padding: 0 0.8rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-read {
+      background-color: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .btn-read:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-read.checked {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .btn-open {
+      background-color: var(--accent-primary);
+      border: 1px solid var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-open:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    /* ==========================================================================
+       5. 狀態畫面 (Loading / Empty / Error / Setup)
+       ========================================================================== */
+    .state-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 2.75rem 1.5rem;
+      text-align: center;
+      max-width: 540px;
+      margin: 2rem auto;
+    }
+
+    .state-box.is-error {
+      border-color: var(--danger-border);
+      background-color: var(--danger-bg);
+    }
+
+    .state-title {
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+    }
+
+    .state-box.is-error .state-title {
+      color: var(--danger-text);
+    }
+
+    .state-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+      line-height: 1.65;
+    }
+
+    .setup-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      text-align: left;
+    }
+
+    .setup-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 0.85rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+    }
+
+    .setup-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      background-color: var(--bg-surface);
+    }
+
+    .primary-btn {
+      min-height: 42px;
+      padding: 0 1.25rem;
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+
+    .skeleton-card {
+      height: 205px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      animation: pulse 1.5s infinite ease-in-out;
+    }
+
+    .sk-line {
+      background-color: var(--bg-subtle);
+      border-radius: 4px;
+      height: 14px;
+    }
+
+    .sk-line.short { width: 35%; height: 22px; }
+    .sk-line.title { width: 85%; height: 18px; }
+    .sk-line.full { width: 100%; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 1.5rem 0 1.25rem;
+      }
+      h1 {
+        font-size: 1.45rem;
+      }
+      .cards-grid,
+      .skeleton-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div>
+          <h1>LINE 靈感與連結庫</h1>
+          <p class="subtitle">即時同步 Google Sheets 資料，支援主分類篩選、標籤快搜與閱讀進度標記</p>
+        </div>
+        <div class="header-actions">
+          <div class="stats-pill" id="statsDisplay" aria-live="polite">載入中...</div>
+          <button type="button" id="syncBtn" class="sync-btn" aria-label="重新同步試算表資料">
+            <svg class="sync-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>重新同步</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 搜尋與篩選控制區 -->
+    <section class="controls-section" aria-label="篩選與搜尋工具">
+      <div class="search-and-status">
+        <div class="search-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="搜尋標題、摘要、標籤、備註或網址..."
+            aria-label="搜尋靈感與連結"
+          />
+          <button type="button" id="clearSearchBtn" class="clear-search-btn" title="清除搜尋" aria-label="清除搜尋文字" hidden>&times;</button>
+        </div>
+
+        <div class="status-filter-group" role="group" aria-label="閱讀狀態篩選">
+          <button type="button" class="status-btn active" data-status="all">全部</button>
+          <button type="button" class="status-btn" data-status="unread">未讀</button>
+          <button type="button" class="status-btn" data-status="read">已讀</button>
+        </div>
+      </div>
+
+      <div class="category-bar" id="categoryBar" role="tablist" aria-label="分類篩選"></div>
+    </section>
+
+    <!-- 尚未填入 GAS 網址時的設定引導 -->
+    <div id="setupState" class="state-box" hidden>
+      <p class="state-title">請連結你的 Google Apps Script API</p>
+      <p class="state-desc">
+        請將部署完成的 GAS 網頁應用程式網址（以 <code>/exec</code> 結尾）貼在下方進行測試；推上 GitHub Pages 前，記得也貼進 <code>index.html</code> 的 <code>GAS_API_URL</code> 變數裡，這樣所有裝置打開都能直接讀取。
+      </p>
+      <form id="setupForm" class="setup-form">
+        <input
+          type="url"
+          id="setupUrlInput"
+          class="setup-input"
+          placeholder="https://script.google.com/macros/s/你的部署ID/exec"
+          required
+          aria-label="Google Apps Script API 網址"
+        />
+        <button type="submit" class="primary-btn">連線並載入資料</button>
+      </form>
+    </div>
+
+    <!-- Loading 骨架屏 -->
+    <div id="loadingState" class="skeleton-grid" aria-label="資料載入中">
+      <div class="skeleton-card">
+        <div class="sk-line short"></div>
+        <div class="sk-line title"></div>
+        <div class="sk-line full"></div>
+        <div class="sk-line full"></div>
+      </div>
+      <div class="skeleton-card">
+        <div class="sk-line short"></div>
+        <div class="sk-line title"></div>
+        <div class="sk-line full"></div>
+        <div class="sk-line full"></div>
+      </div>
+      <div class="skeleton-card">
+        <div class="sk-line short"></div>
+        <div class="sk-line title"></div>
+        <div class="sk-line full"></div>
+        <div class="sk-line full"></div>
+      </div>
+      <div class="skeleton-card">
+        <div class="sk-line short"></div>
+        <div class="sk-line title"></div>
+        <div class="sk-line full"></div>
+        <div class="sk-line full"></div>
+      </div>
+      <div class="skeleton-card">
+        <div class="sk-line short"></div>
+        <div class="sk-line title"></div>
+        <div class="sk-line full"></div>
+        <div class="sk-line full"></div>
+      </div>
+      <div class="skeleton-card">
+        <div class="sk-line short"></div>
+        <div class="sk-line title"></div>
+        <div class="sk-line full"></div>
+        <div class="sk-line full"></div>
+      </div>
+    </div>
+
+    <!-- Error 狀態 -->
+    <div id="errorState" class="state-box is-error" hidden>
+      <p class="state-title">無法讀取試算表資料</p>
+      <p class="state-desc" id="errorMsg">請確認 GAS 網址正確（須為 /exec 結尾），且部署權限已設為「所有人」。</p>
+      <button type="button" id="retryBtn" class="primary-btn">重新嘗試</button>
+    </div>
+
+    <!-- Empty 狀態 -->
+    <div id="emptyState" class="state-box" hidden>
+      <p class="state-title">找不到符合條件的紀錄</p>
+      <p class="state-desc">試著換個關鍵字，或清除篩選條件瀏覽所有已收錄的靈感與連結。</p>
+      <button type="button" id="resetFiltersBtn" class="primary-btn">清除所有篩選條件</button>
+    </div>
+
+    <!-- 卡片清單區 -->
+    <section id="cardsGrid" class="cards-grid" aria-label="靈感與連結列表" hidden></section>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       ⚙️ 設定區：推上 GitHub Pages 前，請把你的 GAS 網址貼在下方單引號內
+       範例：const GAS_API_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
+       ========================================================================== */
+    const GAS_API_URL = '請貼上你的_GAS_網頁應用程式網址';
+
+    const DEFAULT_CATEGORIES = [
+      '全部',
+      '手作與品牌',
+      '技術與工具',
+      '職涯與接案',
+      '創作與企劃',
+      '生活與隨筆',
+      '待整理'
+    ];
+
+    const LOCAL_READ_KEY = 'line_bookmarks_read_map_v1';
+    const LOCAL_URL_KEY = 'line_bookmarks_gas_url_v1';
+
+    let state = {
+      items: [],
+      categories: [...DEFAULT_CATEGORIES],
+      selectedCategory: '全部',
+      selectedStatus: 'all',
+      searchQuery: '',
+      readMap: {}
+    };
+
+    const els = {
+      statsDisplay: document.getElementById('statsDisplay'),
+      syncBtn: document.getElementById('syncBtn'),
+      searchInput: document.getElementById('searchInput'),
+      clearSearchBtn: document.getElementById('clearSearchBtn'),
+      statusBtns: document.querySelectorAll('.status-btn'),
+      categoryBar: document.getElementById('categoryBar'),
+      setupState: document.getElementById('setupState'),
+      setupForm: document.getElementById('setupForm'),
+      setupUrlInput: document.getElementById('setupUrlInput'),
+      loadingState: document.getElementById('loadingState'),
+      errorState: document.getElementById('errorState'),
+      errorMsg: document.getElementById('errorMsg'),
+      retryBtn: document.getElementById('retryBtn'),
+      emptyState: document.getElementById('emptyState'),
+      resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+      cardsGrid: document.getElementById('cardsGrid')
+    };
+
+    /* ==========================================================================
+       工具函式（XSS 防護、網址驗證、日期格式化）
+       ========================================================================== */
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str == null ? '' : String(str);
+      return div.innerHTML;
+    }
+
+    function isSafeUrl(url) {
+      return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+    }
+
+    function formatDate(raw) {
+      if (!raw) return '';
+      const str = String(raw).trim();
+      // 若為 Google Sheets 轉出的 ISO 日期字串，轉成台灣時間 YYYY-MM-DD HH:mm
+      if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
+        const d = new Date(str);
+        if (!Number.isNaN(d.getTime())) {
+          const pad = n => String(n).padStart(2, '0');
+          return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+      }
+      return str.slice(0, 16);
+    }
+
+    function parseReadFlag(val) {
+      if (typeof val === 'boolean') return val;
+      if (typeof val === 'string') return val.trim().toLowerCase() === 'true';
+      return false;
+    }
+
+    function loadReadMap() {
+      try {
+        const raw = localStorage.getItem(LOCAL_READ_KEY);
+        state.readMap = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        state.readMap = {};
+      }
+    }
+
+    function saveReadMap() {
+      try {
+        localStorage.setItem(LOCAL_READ_KEY, JSON.stringify(state.readMap));
+      } catch (e) {
+        console.warn('無法寫入 localStorage：', e);
+      }
+    }
+
+    function getActiveApiUrl() {
+      if (isSafeUrl(GAS_API_URL)) {
+        return GAS_API_URL.trim();
+      }
+      try {
+        const saved = localStorage.getItem(LOCAL_URL_KEY);
+        if (isSafeUrl(saved)) return saved.trim();
+      } catch (e) {
+        return '';
+      }
+      return '';
+    }
+
+    /* ==========================================================================
+       資料讀取（串接 GAS doGet JSON API）
+       ========================================================================== */
+    async function fetchBookmarks() {
+      const apiUrl = getActiveApiUrl();
+      if (!apiUrl) {
+        els.loadingState.hidden = true;
+        els.errorState.hidden = true;
+        els.emptyState.hidden = true;
+        els.cardsGrid.hidden = true;
+        els.setupState.hidden = false;
+        els.statsDisplay.textContent = '尚未連線';
+        return;
+      }
+
+      els.setupState.hidden = true;
+      els.errorState.hidden = true;
+      els.emptyState.hidden = true;
+      els.cardsGrid.hidden = true;
+      els.loadingState.hidden = false;
+      els.syncBtn.disabled = true;
+      els.syncBtn.classList.add('loading');
+
+      try {
+        // 單純 GET 不加自訂 Headers，避免觸發 GAS CORS 預檢錯誤
+        const response = await fetch(apiUrl);
+        if (!response.ok) {
+          throw new Error(`伺服器回應異常（HTTP ${response.status}）`);
+        }
+
+        const result = await response.json();
+        if (result.status !== 'success' || !Array.isArray(result.data)) {
+          throw new Error(result.message || '回傳的資料格式不正確');
+        }
+
+        // 反轉順序讓最新存入的資料顯示在最前面
+        const normalized = result.data.slice().reverse().map((row, idx) => {
+          const id = String(row.id || `row-${idx}`);
+          const sheetRead = parseReadFlag(row.is_read);
+          const isRead = state.readMap[id] !== undefined ? state.readMap[id] : sheetRead;
+          const rawTags = String(row.tags || '').trim();
+          const tags = rawTags
+            ? rawTags.split(/[,，、/]/).map(t => t.trim()).filter(Boolean)
+            : [];
+
+          return {
+            id,
+            createdAt: formatDate(row.created_at),
+            category: String(row.category || '待整理').trim() || '待整理',
+            tags,
+            summary: String(row.summary || '').trim(),
+            title: String(row.title || '').trim() || '未命名紀錄',
+            url: String(row.url || '').trim(),
+            note: String(row.note || '').trim(),
+            isRead
+          };
+        });
+
+        state.items = normalized;
+
+        // 動態合併試算表中可能新增的自訂分類
+        const extraCats = [...new Set(normalized.map(i => i.category))]
+          .filter(c => !DEFAULT_CATEGORIES.includes(c));
+        state.categories = [...DEFAULT_CATEGORIES, ...extraCats];
+
+        render();
+      } catch (err) {
+        console.error('讀取 GAS API 失敗：', err);
+        els.loadingState.hidden = true;
+        els.cardsGrid.hidden = true;
+        els.emptyState.hidden = true;
+        els.errorState.hidden = false;
+        els.errorMsg.textContent = `讀取失敗：${err.message}。請確認 GAS 部署權限為「所有人」，且網址以 /exec 結尾。`;
+        els.statsDisplay.textContent = '連線失敗';
+      } finally {
+        els.syncBtn.disabled = false;
+        els.syncBtn.classList.remove('loading');
+      }
+    }
+
+    /* ==========================================================================
+       畫面渲染邏輯
+       ========================================================================== */
+    function renderStats() {
+      const total = state.items.length;
+      const readCount = state.items.filter(i => i.isRead).length;
+      const unreadCount = total - readCount;
+      els.statsDisplay.innerHTML = `總計 <strong>${total}</strong> 筆 ｜ 未讀 <strong>${unreadCount}</strong> ｜ 已讀 ${readCount}`;
+    }
+
+    function renderCategoryBar() {
+      els.categoryBar.innerHTML = '';
+      state.categories.forEach(cat => {
+        const count = cat === '全部'
+          ? state.items.length
+          : state.items.filter(i => i.category === cat).length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cat-pill ${state.selectedCategory === cat ? 'active' : ''}`;
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', state.selectedCategory === cat ? 'true' : 'false');
+        btn.innerHTML = `<span>${escapeHtml(cat)}</span><span class="cat-count">${count}</span>`;
+        btn.addEventListener('click', () => {
+          state.selectedCategory = cat;
+          render();
+        });
+        els.categoryBar.appendChild(btn);
+      });
+    }
+
+    function getFilteredItems() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.items.filter(item => {
+        if (state.selectedCategory !== '全部' && item.category !== state.selectedCategory) {
+          return false;
+        }
+        if (state.selectedStatus === 'read' && !item.isRead) return false;
+        if (state.selectedStatus === 'unread' && item.isRead) return false;
+
+        if (q) {
+          const hay = `${item.title} ${item.summary} ${item.tags.join(' ')} ${item.note} ${item.category} ${item.url}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCards() {
+      const filtered = getFilteredItems();
+      els.loadingState.hidden = true;
+      els.errorState.hidden = true;
+
+      if (filtered.length === 0) {
+        els.cardsGrid.hidden = true;
+        els.emptyState.hidden = false;
+        return;
+      }
+
+      els.emptyState.hidden = true;
+      els.cardsGrid.hidden = false;
+      els.cardsGrid.innerHTML = '';
+
+      filtered.forEach(item => {
+        const card = document.createElement('article');
+        card.className = `card ${item.isRead ? 'is-read' : ''}`;
+
+        const hasUrl = isSafeUrl(item.url);
+        const showSummary = item.summary && item.summary !== item.title;
+
+        const tagsHtml = item.tags.length > 0
+          ? `<div class="card-tags">${item.tags.map(t => `<button type="button" class="tag-chip" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join('')}</div>`
+          : '';
+
+        const noteHtml = item.note
+          ? `<div class="card-note">${escapeHtml(item.note)}</div>`
+          : '';
+
+        const openLinkHtml = hasUrl
+          ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="action-btn btn-open">開啟 ↗</a>`
+          : '';
+
+        const leftFooterHtml = hasUrl
+          ? ''
+          : `<span class="note-only-label">純文字筆記</span>`;
+
+        card.innerHTML = `
+          <div>
+            <div class="card-header">
+              <span class="card-badge">${escapeHtml(item.category)}</span>
+              <span class="card-date">${escapeHtml(item.createdAt)}</span>
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">${escapeHtml(item.title)}</h2>
+              ${showSummary ? `<p class="card-summary">${escapeHtml(item.summary)}</p>` : ''}
+              ${noteHtml}
+              ${tagsHtml}
+            </div>
+          </div>
+
+          <div class="card-footer">
+            ${leftFooterHtml}
+            <div class="card-actions">
+              <button type="button" class="action-btn btn-read ${item.isRead ? 'checked' : ''}" aria-pressed="${item.isRead}">
+                ${item.isRead ? '✓ 已讀' : '標記已讀'}
+              </button>
+              ${openLinkHtml}
+            </div>
+          </div>
+        `;
+
+        // 點擊標籤直接帶入搜尋框快搜
+        card.querySelectorAll('.tag-chip').forEach(tagBtn => {
+          tagBtn.addEventListener('click', () => {
+            const tag = tagBtn.dataset.tag;
+            state.searchQuery = tag;
+            els.searchInput.value = tag;
+            els.clearSearchBtn.hidden = false;
+            renderCards();
+          });
+        });
+
+        // 切換已讀狀態（儲存於本機瀏覽器）
+        const readBtn = card.querySelector('.btn-read');
+        readBtn.addEventListener('click', () => {
+          item.isRead = !item.isRead;
+          state.readMap[item.id] = item.isRead;
+          saveReadMap();
+          render();
+        });
+
+        els.cardsGrid.appendChild(card);
+      });
+    }
+
+    function render() {
+      renderStats();
+      renderCategoryBar();
+      renderCards();
+    }
+
+    /* ==========================================================================
+       事件監聽與啟動
+       ========================================================================== */
+    els.searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      els.clearSearchBtn.hidden = !state.searchQuery;
+      renderCards();
+    });
+
+    els.clearSearchBtn.addEventListener('click', () => {
+      state.searchQuery = '';
+      els.searchInput.value = '';
+      els.clearSearchBtn.hidden = true;
+      els.searchInput.focus();
+      renderCards();
+    });
+
+    els.statusBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        els.statusBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.selectedStatus = btn.dataset.status;
+        renderCards();
+      });
+    });
+
+    els.resetFiltersBtn.addEventListener('click', () => {
+      state.selectedCategory = '全部';
+      state.selectedStatus = 'all';
+      state.searchQuery = '';
+      els.searchInput.value = '';
+      els.clearSearchBtn.hidden = true;
+      els.statusBtns.forEach(b => b.classList.toggle('active', b.dataset.status === 'all'));
+      render();
+    });
+
+    els.syncBtn.addEventListener('click', fetchBookmarks);
+    els.retryBtn.addEventListener('click', fetchBookmarks);
+
+    els.setupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const url = els.setupUrlInput.value.trim();
+      if (!isSafeUrl(url)) return;
+      try {
+        localStorage.setItem(LOCAL_URL_KEY, url);
+      } catch (err) {
+        console.warn(err);
+      }
+      fetchBookmarks();
+    });
+
+    // 初始化
+    loadReadMap();
+    fetchBookmarks();
+  </script>
+</body>
+</html>
